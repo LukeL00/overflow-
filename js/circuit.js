@@ -1,0 +1,10 @@
+// Unpacks the real circuits and lists the championships made from them.
+import { RAW } from './circuits.js';
+const A = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_', IX = {}; for (let i = 0; i < 64; i++) IX[A[i]] = i;
+const dec = s => { const o = []; let q = 0, k = 0, t = 0; for (const c of s) { const v = IX[c]; q |= (v & 31) << k; if (v >= 32) k += 5; else { t += (q >>> 1) ^ -(q & 1); o.push(t); q = k = 0; } } return o; };
+const BANK = { zandvoort: 15, madrid: 9 };
+export const CIRCUITS = RAW.map(c => ({ ...c, real: 1, d: `${c.pl}, ${c.km.toFixed(2)} km. The real layout and hills at true size.`, bank: BANK[c.id] || 6, get line() { if (this._l) return this._l; const h = dec(this.t), y = dec(this.y), n = h.length, P = []; let x = 0, z = 0; for (let i = 0; i < n; i++) { P.push([x, y[i] / 10, z]); x += Math.sin(h[i] / 1000) * this.ds; z += Math.cos(h[i] / 1000) * this.ds; } P.forEach((p, i) => { p[0] -= x * i / n; p[2] -= z * i / n; }); return this._l = P; } }));
+// The same circuits can be raced in any of the looks. Each needs the road at its own height: over the waves, above the cloud, clear of the sea bed.
+export const LIFT = { grid: 4, aurora: 0, rain: 2, coast: 9, cloud: 48, deep: 20, volcano: 6, ice: 6, station: 0, arcade: 4 };
+export const LOOKS = [['own', 'Mixed'], ['grid', 'Grid'], ['aurora', 'Rainbow'], ['rain', 'Rainy city'], ['coast', 'Sunset'], ['cloud', 'Clouds'], ['deep', 'Ocean'], ['volcano', 'Volcano'], ['ice', 'Ice'], ['station', 'Space station'], ['arcade', 'Arcade']];
+export const TOURS = { tour: { n: 'World tour', d: 'Eight famous circuits.', L: ['silverstone', 'monaco', 'spa', 'monza', 'suzuka', 'singapore', 'interlagos', 'vegas'] }, season: { n: 'Full season', d: '24 races. Your place is kept, so you can stop and come back.', L: ['melbourne', 'shanghai', 'suzuka', 'bahrain', 'jeddah', 'miami', 'montreal', 'monaco', 'barcelona', 'spielberg', 'silverstone', 'spa', 'budapest', 'zandvoort', 'monza', 'madrid', 'baku', 'singapore', 'austin', 'mexico', 'interlagos', 'vegas', 'losail', 'yas'] } };
